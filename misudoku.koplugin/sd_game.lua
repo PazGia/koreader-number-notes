@@ -32,7 +32,9 @@ Tocá una casilla y después un número. Para sacarlo, tocá el mismo número ot
 
 Con "Anotar" activado, los números se escriben chiquitos como posibles opciones. Al poner un número, se borra solo de las anotaciones de su fila, columna y cuadrado.
 
-Cada puzzle tiene una sola solución.]]
+Cada puzzle tiene una sola solución.
+
+Al completar el tablero no aparece ningún aviso: tocá "Validar" para saber si está bien.]]
 
 local function encode(t) return table.concat(t) end
 local function decode(s)
@@ -273,16 +275,6 @@ end
 
 function Game:commit(tx)
     if #tx > 0 then self.history[#self.history + 1] = tx end
-    local empty, wrong = self:counts()
-    if empty == 0 then
-        if wrong == 0 then
-            self:stopClock()
-            self.solved, self.checked, self.selected = true, nil, nil
-            self.message = nil
-        else
-            self.message = "Completo, pero algo no cierra: Validar."
-        end
-    end
     self:save()
     self:update()
 end
@@ -372,12 +364,17 @@ function Game:undo()
 end
 
 function Game:validate()
-    local _, wrong = self:counts()
+    local empty, wrong = self:counts()
     if self.solved then
         self.message = nil
     elseif wrong > 0 then
         self.checked = true
         self.message = wrong == 1 and "Hay 1 número mal." or ("Hay " .. wrong .. " números mal.")
+    elseif empty == 0 then
+        self:stopClock()
+        self.solved, self.checked, self.selected = true, nil, nil
+        self.message = nil
+        self:save()
     else
         self.message = "Vas bien, sin errores."
     end

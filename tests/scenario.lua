@@ -57,7 +57,8 @@ press("Reiniciar").ok_callback(); assert(#game.history == 0)
 for _, i in ipairs(empties) do
     if not game.solved and game:value(i) == 0 then game:tapCell(i); game:press(game.solution[i]) end
 end
-assert(game.solved, "no marcó resuelto")
+assert(not game.solved and game.message == nil, "avisó solo al completar")
+game:validate(); assert(game.solved, "Validar no marcó resuelto")
 press("Sudoku nuevo"); assert(not game.solved)
 game:onSuspend(); game:onResume(); game:onFlushSettings()
 
